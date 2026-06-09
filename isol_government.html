@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imperial Federation of Isol — Governance Structure</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060003;--c2:#c0001e;--g1:#b8901e;--g2:#e8c040;--g4:rgba(200,160,30,.45);--t1:#f0e4c0;--t2:#b89050}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Cinzel','Palatino Linotype',serif;color:var(--t1)}
+
+/* LOADER */
+#loader{position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse 80% 70% at 50% 50%,#160010 0%,#05000f 55%,var(--bg) 100%)}
+#loader.out{animation:ldOut .9s ease forwards}
+@keyframes ldOut{to{opacity:0;visibility:hidden}}
+#ldCv{position:absolute;inset:0;width:100%;height:100%}
+#ldBar{position:absolute;bottom:38px;left:50%;transform:translateX(-50%);width:240px;height:2px;background:rgba(200,160,30,.1);border-radius:1px;overflow:hidden}
+#ldBarI{height:100%;width:0%;background:linear-gradient(90deg,rgba(180,0,25,.85),rgba(215,175,35,.95));
+  box-shadow:0 0 8px rgba(200,160,30,.5);animation:bFill 4.4s cubic-bezier(.35,0,.65,1) .4s forwards}
+@keyframes bFill{to{width:100%}}
+
+/* APP */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;opacity:0;transition:opacity 1s ease;pointer-events:none}
+#app.on{opacity:1;pointer-events:all}
+#bgCv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.5}
+
+header{position:relative;z-index:10;flex-shrink:0;padding:12px 36px;display:flex;align-items:center;justify-content:center;gap:24px;
+  background:linear-gradient(180deg,rgba(110,0,15,.55) 0%,transparent 100%);border-bottom:1px solid rgba(200,160,30,.22)}
+.hb{flex:1;height:1px}.hb.l{background:linear-gradient(90deg,transparent,rgba(200,160,30,.55))}.hb.r{background:linear-gradient(90deg,rgba(200,160,30,.55),transparent)}
+.hc h1{font-family:'Cinzel Decorative','Cinzel',serif;font-size:17px;letter-spacing:4px;color:var(--g2);text-shadow:0 0 14px var(--g4);text-align:center;text-transform:uppercase}
+.hc p{font-size:10px;letter-spacing:3px;color:var(--t2);text-align:center;margin-top:3px}
+
+#hint{position:fixed;top:72px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:2px;color:rgba(200,160,30,.4);z-index:20;animation:hFade 5s ease 1s forwards;pointer-events:none;white-space:nowrap}
+@keyframes hFade{0%{opacity:0}15%{opacity:1}80%{opacity:1}100%{opacity:0}}
+
+#chartCont{flex:1;overflow:hidden;position:relative;z-index:5;cursor:grab}
+#chartCont:active{cursor:grabbing}
+#chartWrap{transform-origin:0 0;position:absolute;user-select:none;will-change:transform}
+
+#ctrls{position:fixed;bottom:20px;right:20px;z-index:20;display:flex;gap:8px}
+.cb{width:36px;height:36px;background:rgba(14,0,8,.9);border:1px solid var(--g1);color:var(--g2);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:4px;transition:all .2s;font-family:inherit}
+.cb:hover{background:rgba(130,0,18,.4);box-shadow:0 0 16px rgba(200,160,30,.3)}.cb.sm{font-size:9.5px;letter-spacing:.5px}
+
+#legend{position:fixed;bottom:20px;left:20px;z-index:20;background:rgba(8,0,5,.88);border:1px solid rgba(200,160,30,.22);padding:11px 14px;border-radius:5px;font-size:10px;color:var(--t2);letter-spacing:1px}
+#legend h4{color:var(--g2);font-size:10.5px;margin-bottom:7px;letter-spacing:2px}
+.li{display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.ls{width:13px;height:8px;border-radius:2px;flex-shrink:0}
+
+@keyframes flowL{to{stroke-dashoffset:-18}}
+.fl{stroke-dasharray:4 10;animation:flowL 2.5s linear infinite}
+.fl2{stroke-dasharray:4 10;animation:flowL 2s linear infinite;animation-delay:.8s}
+@keyframes nA{0%,100%{filter:drop-shadow(0 0 7px rgba(255,215,0,.5))}50%{filter:drop-shadow(0 0 18px rgba(255,215,0,.85)) drop-shadow(0 0 32px rgba(192,0,30,.4))}}
+@keyframes nI{0%,100%{filter:drop-shadow(0 0 4px rgba(192,0,30,.35))}50%{filter:drop-shadow(0 0 11px rgba(192,0,30,.7))}}
+@keyframes nE{0%,100%{filter:drop-shadow(0 0 3px rgba(200,160,30,.25))}50%{filter:drop-shadow(0 0 9px rgba(200,160,30,.55))}}
+.na{animation:nA 4s ease-in-out infinite}.ni{animation:nI 5s ease-in-out infinite}
+.ne{animation:nE 3s ease-in-out infinite}.ne:nth-of-type(2n){animation-delay:.5s}
+
+.csq{position:fixed;z-index:8;pointer-events:none;opacity:.5}
+.ctl{top:56px;left:0}.ctr{top:56px;right:0;transform:scaleX(-1)}
+</style>
+</head>
+<body>
+
+<!-- LOADER: pure canvas, no text, no emoji -->
+<div id="loader">
+  <canvas id="ldCv"></canvas>
+  <div id="ldBar"><div id="ldBarI"></div></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <canvas id="bgCv"></canvas>
+  <header>
+    <div class="hb l"></div>
+    <div class="hc">
+      <h1>⚔ Imperial Government Structure ⚔</h1>
+      <p>By the Mandate of the All-Mother · Shahanshah Leander Shan-Valerian</p>
+    </div>
+    <div class="hb r"></div>
+  </header>
+  <div id="hint">Scroll to zoom · Click &amp; drag to pan</div>
+  <div id="chartCont"><div id="chartWrap"><svg id="chart" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+  <div id="ctrls">
+    <button class="cb" id="zOut">−</button>
+    <button class="cb sm" id="zFit">FIT</button>
+    <button class="cb" id="zIn">+</button>
+  </div>
+  <div id="legend">
+    <h4>LEGEND</h4>
+    <div class="li"><div class="ls" style="background:#2a0508;border:2px solid #ffe066"></div>Shahanshah</div>
+    <div class="li"><div class="ls" style="background:#1e0008;border:1.5px solid #c9a22a"></div>Inner Imperial Court</div>
+    <div class="li"><div class="ls" style="background:#160006;border:1.5px solid #c0001e"></div>Main Courts</div>
+    <div class="li"><div class="ls" style="background:#150a00;border:1.5px solid #c9a22a"></div>King-Electors (Rājachayan)</div>
+    <div class="li"><div class="ls" style="background:#0d0004;border:1px solid #6a0010"></div>Institutions</div>
+  </div>
+  <svg class="csq ctl" width="80" height="80" viewBox="0 0 80 80">
+    <line x1="0" y1="5" x2="70" y2="5" stroke="rgba(200,160,30,.4)" stroke-width="1"/>
+    <line x1="5" y1="0" x2="5" y2="70" stroke="rgba(200,160,30,.4)" stroke-width="1"/>
+    <rect x="1" y="1" width="8" height="8" fill="rgba(200,160,30,.15)" stroke="rgba(200,160,30,.5)" stroke-width="1"/>
+    <circle cx="5" cy="5" r="2" fill="rgba(200,160,30,.7)"/>
+  </svg>
+  <svg class="csq ctr" width="80" height="80" viewBox="0 0 80 80">
+    <line x1="0" y1="5" x2="70" y2="5" stroke="rgba(200,160,30,.4)" stroke-width="1"/>
+    <line x1="5" y1="0" x2="5" y2="70" stroke="rgba(200,160,30,.4)" stroke-width="1"/>
+    <rect x="1" y="1" width="8" height="8" fill="rgba(200,160,30,.15)" stroke="rgba(200,160,30,.5)" stroke-width="1"/>
+    <circle cx="5" cy="5" r="2" fill="rgba(200,160,30,.7)"/>
+  </svg>
+</div>
+
+<script>
+const NW=160,NH=54,NR=7,AW=318,AH=72,EW=176,EH=50,SX=1840,SY=1130;
+const eYs=[415,498,581,664,747,830,913,996];
+
+const nodes=[
+  {id:'sh', lines:['Shahanshah','King of Kings · Elect of the All-Mother'],x:920,y:62,t:'apex'},
+  {id:'iic',lines:['Inner Imperial Court'],x:920,y:162,t:'imp'},
+  {id:'eic',lines:['External Imperial','Court'],x:290,y:282,t:'main'},
+  {id:'ke', lines:['King-Electors','(Rājachayan)'],x:920,y:282,t:'main'},
+  {id:'efc',lines:['External Federal','Court'],x:1550,y:282,t:'main'},
+  {id:'leg',lines:['Legislative','Branch'],x:100,y:412,t:'branch'},
+  {id:'exe',lines:['Executive','Branch'],x:290,y:412,t:'branch'},
+  {id:'jud',lines:['Judicial','Branch'],x:478,y:412,t:'branch'},
+  {id:'hcl',lines:['High Chamber of Law'],x:100,y:530,t:'sub'},
+  {id:'clt',lines:['Chamber of Legal Trial'],x:100,y:632,t:'sub'},
+  {id:'sen',lines:['Imperial Senate'],x:290,y:530,t:'sub'},
+  {id:'hor',lines:['House of','Representatives'],x:290,y:635,t:'sub'},
+  {id:'hoc',lines:['House of Commons'],x:100,y:745,t:'sub'},
+  {id:'haz',lines:['House of Āzātān'],x:290,y:745,t:'sub'},
+  {id:'loc',lines:['Lords of the Court'],x:290,y:845,t:'sub'},
+  {id:'lor',lines:['Lords of the Region'],x:290,y:945,t:'sub'},
+  {id:'lob',lines:['Lords of the Banner'],x:290,y:1043,t:'sub'},
+  {id:'sc', lines:['Supreme Court'],x:478,y:530,t:'sub'},
+  {id:'fc', lines:['Federal Courts'],x:478,y:632,t:'sub'},
+  {id:'uc', lines:['Urban Courts'],x:478,y:732,t:'sub'},
+  {id:'dc', lines:['District Courts'],x:478,y:830,t:'sub'},
+  // electors left x=775
+  {id:'e1', lines:['Shah of Vidiya'],x:775,y:eYs[0],t:'elector'},
+  {id:'e2', lines:['Shah of Devadaha'],x:775,y:eYs[1],t:'elector'},
+  {id:'e3', lines:["Shah of Bahr'at"],x:775,y:eYs[2],t:'elector'},
+  {id:'e4', lines:['Shah of Apam'],x:775,y:eYs[3],t:'elector'},
+  {id:'e5', lines:["Shah of Os'mo"],x:775,y:eYs[4],t:'elector'},
+  {id:'e6', lines:['Sultan of Khemaraat'],x:775,y:eYs[5],t:'elector'},
+  {id:'e7', lines:['High Jarl of Ishtarûn'],x:775,y:eYs[6],t:'elector'},
+  {id:'e8', lines:['Grand Admiral','of Thamuraq'],x:775,y:eYs[7],t:'elector'},
+  // electors right x=1065
+  {id:'e9', lines:['Archon of Ardravi'],x:1065,y:eYs[0],t:'elector'},
+  {id:'e10',lines:['Archon of Tzitzimican'],x:1065,y:eYs[1],t:'elector'},
+  {id:'e11',lines:['Tlatoani of','Quetzalhuapan'],x:1065,y:eYs[2],t:'elector'},
+  {id:'e12',lines:['Tlatoani of Atlahuco'],x:1065,y:eYs[3],t:'elector'},
+  {id:'e13',lines:['Broodfather of Kalavahna'],x:1065,y:eYs[4],t:'elector'},
+  {id:'e14',lines:['Khan of the Nomadic Tribes'],x:1065,y:eYs[5],t:'elector'},
+  {id:'e15',lines:['Litharchs & Aurearchs','of Svarnam'],x:1065,y:eYs[6],t:'elector'},
+  {id:'e16',lines:['Grand Consul of Ajant'],x:1065,y:eYs[7],t:'elector'},
+  // right section — all EFC children + Archonates child
+  {id:'pri',lines:['Principalities'],x:1370,y:412,t:'branch'},
+  {id:'arc',lines:['Archonates'],x:1550,y:412,t:'branch'},
+  {id:'fc2',lines:['Free Cities'],x:1730,y:412,t:'branch'},
+  {id:'bul',lines:['Bulwarks'],x:1460,y:530,t:'sub'},       // direct child of EFC (aesthetic lower row)
+  {id:'fst',lines:['Federal States'],x:1640,y:530,t:'sub'}, // direct child of EFC (aesthetic lower row)
+  {id:'irp',lines:['Imperial Republics'],x:1550,y:638,t:'sub'}, // child of Archonates
+];
+
+// Standard tree edges — EFC section handled separately via custom bus
+const edges=[
+  ['sh','iic'],['iic','eic'],['iic','ke'],['iic','efc'],
+  ['eic','leg'],['eic','exe'],['eic','jud'],
+  ['leg','hcl'],['hcl','clt'],
+  ['exe','sen'],['sen','hor'],
+  ['hor','hoc'],['hor','haz'],['haz','loc'],['loc','lor'],['lor','lob'],
+  ['jud','sc'],['sc','fc'],['fc','uc'],['uc','dc'],
+  // NOTE: efc→children and arc→irp handled with custom bus below
+];
+
+const leftEl=['e1','e2','e3','e4','e5','e6','e7','e8'];
+const rightEl=['e9','e10','e11','e12','e13','e14','e15','e16'];
+
+const NS='http://www.w3.org/2000/svg';
+const nW=t=>t==='apex'?AW:t==='elector'?EW:NW;
+const nH=t=>t==='apex'?AH:t==='elector'?EH:NH;
+const nMap={};nodes.forEach(n=>nMap[n.id]=n);
+function el(tag,a={}){const e=document.createElementNS(NS,tag);Object.entries(a).forEach(([k,v])=>e.setAttribute(k,v));return e}
+
+function buildChart(){
+  const svg=document.getElementById('chart');
+  svg.setAttribute('viewBox',`0 0 ${SX} ${SY}`);
+  svg.setAttribute('width',SX);svg.setAttribute('height',SY);
+
+  const defs=el('defs');
+  defs.innerHTML=`
+  <radialGradient id="svgBg" cx="50%" cy="38%" r="62%">
+    <stop offset="0%" stop-color="#180010" stop-opacity=".65"/><stop offset="100%" stop-color="#050002" stop-opacity=".95"/>
+  </radialGradient>
+  <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38080a"/><stop offset="100%" stop-color="#1a0005"/></linearGradient>
+  <linearGradient id="gI" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#240010"/><stop offset="100%" stop-color="#120005"/></linearGradient>
+  <linearGradient id="gM" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1c0008"/><stop offset="100%" stop-color="#0e0003"/></linearGradient>
+  <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#150005"/><stop offset="100%" stop-color="#090003"/></linearGradient>
+  <linearGradient id="gS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f0004"/><stop offset="100%" stop-color="#070002"/></linearGradient>
+  <linearGradient id="gE" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1c0d02"/><stop offset="100%" stop-color="#0d0600"/></linearGradient>`;
+  svg.appendChild(defs);
+  svg.appendChild(el('rect',{width:SX,height:SY,fill:'url(#svgBg)'}));
+
+  // grid dots
+  const gg=el('g',{opacity:'.09'});
+  for(let x=80;x<SX;x+=80)for(let y=80;y<SY;y+=80)
+    gg.appendChild(el('circle',{cx:x,cy:y,r:'1',fill:'rgba(200,155,30,.7)'}));
+  svg.appendChild(gg);
+
+  // section dividers
+  const dv=el('g');
+  [[590,28,1090],[1150,28,1090]].forEach(([x,y1,y2])=>
+    dv.appendChild(el('line',{x1:x,y1,x2:x,y2,stroke:'rgba(200,160,30,.07)','stroke-width':'1','stroke-dasharray':'4 8'})));
+  svg.appendChild(dv);
+
+  const GLD='stroke:rgba(178,128,24,.62);stroke-width:1.8';
+  const CRM='stroke:rgba(175,25,35,.62);stroke-width:1.5';
+  const ELC='stroke:rgba(175,120,20,.48);stroke-width:1.5';
+
+  // standard edges
+  const lg=el('g');
+  function pth(x1,y1,x2,y2,sty){
+    const mY=y1+(y2-y1)*.5;
+    const d=x1===x2?`M${x1},${y1}L${x2},${y2}`:`M${x1},${y1}L${x1},${mY}L${x2},${mY}L${x2},${y2}`;
+    const p=el('path',{d,fill:'none'});p.setAttribute('style',sty);return p;
+  }
+  edges.forEach(([a,b])=>{
+    const f=nMap[a],t=nMap[b];
+    lg.appendChild(pth(f.x,f.y+nH(f.t)/2,t.x,t.y-nH(t.t)/2,
+      (f.t==='apex'||f.t==='imp'||t.t==='imp')?GLD:CRM));
+  });
+
+  // artery flow animations
+  const ag=el('g');
+  [[920,62+AH/2,920,162-NH/2],[920,162+NH/2,920,282-NH/2]].forEach(([x1,y1,x2,y2],i)=>{
+    const p=el('line',{x1,y1,x2,y2,style:'stroke:rgba(245,190,50,.5);stroke-width:1.5'});
+    p.setAttribute('class',i?'fl2':'fl');ag.appendChild(p);
+  });
+  svg.appendChild(lg);svg.appendChild(ag);
+
+  // ── ELECTOR BUS (sequential chain columns) ──
+  const bg=el('g');
+  const busY=382,lx=775,rx=1065,keN=nMap['ke'];
+  bg.appendChild(el('line',{x1:920,y1:keN.y+NH/2,x2:920,y2:busY,style:ELC}));
+  bg.appendChild(el('line',{x1:lx,y1:busY,x2:rx,y2:busY,style:ELC}));
+  [[leftEl,lx],[rightEl,rx]].forEach(([col,cx])=>{
+    const first=nMap[col[0]];
+    bg.appendChild(el('line',{x1:cx,y1:busY,x2:cx,y2:first.y-EH/2,style:ELC}));
+    for(let i=0;i<col.length-1;i++){
+      const a=nMap[col[i]],b=nMap[col[i+1]];
+      bg.appendChild(el('line',{x1:cx,y1:a.y+EH/2,x2:cx,y2:b.y-EH/2,style:ELC}));
+    }
+  });
+
+  // ── EFC CUSTOM BUS ──
+  // All 5 nodes (pri, arc, fc2, bul, fst) are DIRECT children of efc.
+  // Imperial Republics is child of arc only.
+  const efcBusY=348;
+  const efcN=nMap['efc'];
+  // EFC vertical to bus
+  bg.appendChild(el('line',{x1:1550,y1:efcN.y+NH/2,x2:1550,y2:efcBusY,style:CRM}));
+  // Horizontal bus spanning all 5 children x positions
+  bg.appendChild(el('line',{x1:1370,y1:efcBusY,x2:1730,y2:efcBusY,style:CRM}));
+  // Lines from bus to top of each direct child
+  [{id:'pri',y:412},{id:'arc',y:412},{id:'fc2',y:412},{id:'bul',y:530},{id:'fst',y:530}].forEach(c=>{
+    const n=nMap[c.id];
+    bg.appendChild(el('line',{x1:n.x,y1:efcBusY,x2:n.x,y2:c.y-NH/2,style:CRM}));
+  });
+  // arc → irp (Archonates' only child)
+  const arcN=nMap['arc'],irpN=nMap['irp'];
+  bg.appendChild(pth(arcN.x,arcN.y+NH/2,irpN.x,irpN.y-NH/2,CRM));
+
+  svg.appendChild(bg);
+
+  // ── NODES ──
+  const ng=el('g');
+  const fills={apex:'url(#gA)',imp:'url(#gI)',main:'url(#gM)',branch:'url(#gB)',sub:'url(#gS)',elector:'url(#gE)'};
+  const strokes={apex:'#ffe066',imp:'#c9a22a',main:'#c0001e',branch:'#8a000f',sub:'rgba(108,0,15,.88)',elector:'#c9a22a'};
+  const sw={apex:2.5,imp:2,main:1.8,branch:1.2,sub:1,elector:1.8};
+  const tf={apex:'#ffe066',imp:'#e4be3a',main:'#f0dcbe',branch:'#e4ccaa',sub:'#bc9c68',elector:'#c9a22a'};
+  const fs={apex:13.5,imp:12,main:11,branch:10.5,sub:10,elector:10.5};
+  const cls={apex:'na',imp:'ni',elector:'ne'};
+
+  nodes.forEach(n=>{
+    const w=nW(n.t),h=nH(n.t);
+    const g=el('g',{id:n.id});if(cls[n.t])g.setAttribute('class',cls[n.t]);
+    if(n.t==='apex'||n.t==='imp')
+      g.appendChild(el('rect',{x:n.x-w/2-5,y:n.y-h/2-5,width:w+10,height:h+10,rx:NR+3,fill:'none',
+        stroke:n.t==='apex'?'rgba(255,215,0,.12)':'rgba(192,0,30,.12)','stroke-width':4}));
+    g.appendChild(el('rect',{x:n.x-w/2,y:n.y-h/2,width:w,height:h,rx:NR,
+      fill:fills[n.t],stroke:strokes[n.t],'stroke-width':sw[n.t]}));
+    if(n.t==='apex'||n.t==='imp'||n.t==='elector')
+      g.appendChild(el('rect',{x:n.x-w/2+4,y:n.y-h/2+4,width:w-8,height:h-8,rx:NR-2,fill:'none',
+        stroke:n.t==='elector'?'rgba(200,160,30,.18)':'rgba(255,215,0,.1)','stroke-width':'1'}));
+    if(n.t==='apex'){
+      [[n.x-w/2+4,n.y-h/2+4],[n.x+w/2-4,n.y-h/2+4],[n.x-w/2+4,n.y+h/2-4],[n.x+w/2-4,n.y+h/2-4]].forEach(([cx,cy])=>
+        g.appendChild(el('rect',{x:cx-3,y:cy-3,width:6,height:6,fill:'#ffe066',transform:`rotate(45,${cx},${cy})`})));
+      g.appendChild(el('line',{x1:n.x-w/2+10,y1:n.y,x2:n.x+w/2-10,y2:n.y,stroke:'rgba(255,215,0,.2)','stroke-width':'.8'}));
+    }
+    const txt=el('text',{'text-anchor':'middle','dominant-baseline':'central',fill:tf[n.t],'font-size':fs[n.t],'font-family':"'Cinzel','Palatino Linotype',Palatino,serif"});
+    if(n.t==='apex')txt.setAttribute('font-weight','700');
+    if(n.t==='imp')txt.setAttribute('font-weight','600');
+    const lh=n.t==='apex'?16:13,tH=(n.lines.length-1)*lh,sY=n.y-tH/2;
+    n.lines.forEach((line,i)=>{
+      const ts=document.createElementNS(NS,'tspan');
+      ts.setAttribute('x',n.x);
+      if(i===0)ts.setAttribute('y',sY);else ts.setAttribute('dy',lh);
+      ts.textContent=line;txt.appendChild(ts);
+    });
+    g.appendChild(txt);ng.appendChild(g);
+  });
+  svg.appendChild(ng);
+}
+
+// ── LOADER CANVAS: pure geometric symbol + fireflies ──
+function initLoaderCanvas(){
+  const cv=document.getElementById('ldCv');
+  const ctx=cv.getContext('2d');
+  function resize(){cv.width=window.innerWidth;cv.height=window.innerHeight}
+  resize();
+  const R='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ◈⊕⧫✦';
+  // fireflies
+  const flies=Array.from({length:65},()=>({
+    x:Math.random()*cv.width,y:Math.random()*cv.height,
+    r:R[Math.floor(Math.random()*R.length)],
+    sz:9+Math.random()*17,st:'dark',op:0,
+    maxOp:.18+Math.random()*.38,timer:Math.floor(Math.random()*160),
+    hold:0,holdMax:Math.floor(8+Math.random()*22),
+    rate:.04+Math.random()*.055,
+    dx:(Math.random()-.5)*.2,dy:(Math.random()-.5)*.1,
+    col:Math.random()>.3?'200,150,26':'190,0,28'
+  }));
+  // orbiting particles
+  const orbs=Array.from({length:28},(_, i)=>({
+    base:(i/28)*Math.PI*2,spd:.35+Math.random()*.25,
+    r:78+Math.random()*28,sz:1.5+Math.random()*1.5,
+    col:Math.random()>.4?'200,158,28':'190,0,28',
+    op:.35+Math.random()*.45
+  }));
+  let t=0,running=true;
+
+  function poly(cx,cy,r,n,rot){
+    ctx.beginPath();
+    for(let i=0;i<=n;i++){const a=rot+(i/n)*Math.PI*2;const x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+    ctx.closePath();
+  }
+
+  function draw(){
+    if(!running)return;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    t+=.016;
+    const cx=cv.width/2,cy=cv.height/2;
+
+    // fireflies
+    flies.forEach(f=>{
+      f.x+=f.dx;f.y+=f.dy;
+      if(f.x<-30)f.x=cv.width+30;if(f.x>cv.width+30)f.x=-30;
+      if(f.y<-30)f.y=cv.height+30;if(f.y>cv.height+30)f.y=-30;
+      if(f.st==='dark'){if(--f.timer<=0){f.st='fadein';f.op=0}}
+      else if(f.st==='fadein'){f.op+=f.rate;if(f.op>=f.maxOp){f.op=f.maxOp;f.st='hold';f.hold=f.holdMax}}
+      else if(f.st==='hold'){if(--f.hold<=0)f.st='fadeout'}
+      else{f.op-=f.rate*.7;if(f.op<=0){f.op=0;f.st='dark';f.timer=Math.floor(55+Math.random()*175);if(Math.random()>.65){f.x=Math.random()*cv.width;f.y=Math.random()*cv.height}}}
+      if(f.op<.01)return;
+      ctx.save();ctx.font=`${f.sz}px serif`;
+      ctx.fillStyle=`rgba(${f.col},${f.op})`;
+      if(f.op>f.maxOp*.5){ctx.shadowColor=`rgba(${f.col},${f.op*.65})`;ctx.shadowBlur=5}
+      ctx.fillText(f.r,f.x,f.y);ctx.restore();
+    });
+
+    // radial bg glow behind symbol
+    const gr=ctx.createRadialGradient(cx,cy,0,cx,cy,220);
+    gr.addColorStop(0,'rgba(120,0,14,.18)');gr.addColorStop(.5,'rgba(60,0,40,.08)');gr.addColorStop(1,'transparent');
+    ctx.fillStyle=gr;ctx.fillRect(0,0,cv.width,cv.height);
+
+    // 8 energy beams
+    for(let i=0;i<8;i++){
+      const a=(i/8)*Math.PI*2+t*.12;
+      ctx.beginPath();ctx.moveTo(cx+44*Math.cos(a),cy+44*Math.sin(a));
+      ctx.lineTo(cx+148*Math.cos(a),cy+148*Math.sin(a));
+      ctx.strokeStyle=`rgba(200,158,28,${.06+.04*Math.sin(t*1.8+i)})`;ctx.lineWidth=3;ctx.stroke();
+    }
+
+    // rotating concentric polygons — 4 layers
+    const pm=1+.018*Math.sin(t*1.8);
+    const layers=[
+      {r:132*pm,n:12,spd:.18,ph:0,   col:`rgba(200,158,28,${.32+.1*Math.sin(t)})`    ,lw:1.5},
+      {r:102*pm,n:8, spd:-.3,ph:.4,  col:`rgba(185,0,28,${.32+.1*Math.sin(t+1)})`   ,lw:1.5},
+      {r:70*pm, n:6, spd:.5, ph:0,   col:`rgba(200,158,28,${.42+.1*Math.sin(t+2)})` ,lw:1.2},
+      {r:42,    n:4, spd:-.9,ph:Math.PI/4,col:`rgba(220,178,38,.68)`,lw:2},
+    ];
+    layers.forEach(l=>{
+      poly(cx,cy,l.r,l.n,t*l.spd+l.ph);
+      ctx.strokeStyle=l.col;ctx.lineWidth=l.lw;ctx.stroke();
+    });
+
+    // elliptical orbit particles
+    orbs.forEach((o,i)=>{
+      const a=o.base+t*o.spd;
+      const x=cx+o.r*Math.cos(a),y=cy+o.r*Math.sin(a)*.42;
+      const op=o.op*(.7+.3*Math.sin(t*3+i));
+      ctx.beginPath();ctx.arc(x,y,o.sz,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${o.col},${op})`;ctx.fill();
+    });
+
+    // center glow
+    const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,32);
+    cg.addColorStop(0,`rgba(255,218,78,${.55+.25*Math.sin(t*2.4)})`);
+    cg.addColorStop(.35,`rgba(200,95,18,${.18+.1*Math.sin(t*2.4)})`);
+    cg.addColorStop(1,'transparent');
+    ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx,cy,32,0,Math.PI*2);ctx.fill();
+
+    // spinning cross arms
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(t*1.05);
+    const cs=24+3.5*Math.sin(t*2.8);
+    ctx.strokeStyle=`rgba(255,215,0,${.78+.2*Math.sin(t*2.8)})`;ctx.lineWidth=2.5;
+    ctx.beginPath();ctx.moveTo(-cs,0);ctx.lineTo(cs,0);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-cs);ctx.lineTo(0,cs);ctx.stroke();
+    ctx.restore();
+
+    // center dot
+    ctx.beginPath();ctx.arc(cx,cy,5,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,232,105,${.88+.12*Math.sin(t*4)})`;ctx.fill();
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+  return()=>{running=false};
+}
+
+// ── MAIN BG CANVAS ──
+function initBg(){
+  const cv=document.getElementById('bgCv');
+  const ctx=cv.getContext('2d');
+  function resize(){cv.width=window.innerWidth;cv.height=window.innerHeight}
+  resize();window.addEventListener('resize',resize);
+  const R='ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ◈⬡⧫✦⊕';
+  const pts=[];
+  for(let i=0;i<65;i++)pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,
+    sz:8+Math.random()*19,r:R[i%R.length],sp:.07+Math.random()*.18,
+    op:.04+Math.random()*.16,dr:(Math.random()-.5)*.13,ph:Math.random()*Math.PI*2,
+    col:Math.random()>.72?'192,0,30':'200,150,28'});
+  for(let i=0;i<11;i++)pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,
+    sz:55+Math.random()*72,r:R[i%R.length],sp:.014+Math.random()*.03,
+    op:.01+Math.random()*.033,dr:(Math.random()-.5)*.04,ph:Math.random()*Math.PI*2,col:'200,150,28'});
+  const sps=[];
+  function draw(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    pts.forEach(p=>{
+      p.y-=p.sp;p.x+=p.dr;p.ph+=.007;
+      if(p.y<-100){p.y=cv.height+60;p.x=Math.random()*cv.width}
+      if(p.x<-60)p.x=cv.width+60;if(p.x>cv.width+60)p.x=-60;
+      ctx.save();ctx.font=`${p.sz}px serif`;
+      ctx.fillStyle=`rgba(${p.col},${p.op*(.7+.3*Math.sin(p.ph))})`;
+      ctx.fillText(p.r,p.x,p.y);ctx.restore();
+    });
+    if(Math.random()<.04&&sps.length<35)sps.push({x:Math.random()*cv.width,y:Math.random()*cv.height,life:1,r:Math.random()*1.8+.4});
+    for(let i=sps.length-1;i>=0;i--){
+      const s=sps[i];s.life-=.016;if(s.life<=0){sps.splice(i,1);continue}
+      ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(200,152,28,${s.life*.4})`;ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ── LOADER TRANSITION ──
+function initLoader(){
+  const stop=initLoaderCanvas();
+  setTimeout(()=>{
+    stop();
+    document.getElementById('loader').classList.add('out');
+    const app=document.getElementById('app');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>app.classList.add('on')));
+    setTimeout(()=>document.getElementById('loader').style.display='none',1000);
+  },5000);
+}
+
+// ── PAN & ZOOM ──
+let sc=1,px=0,py=0,drag=false,lx=0,ly=0;
+function setT(){document.getElementById('chartWrap').style.transform=`translate(${px}px,${py}px) scale(${sc})`}
+function fit(){const c=document.getElementById('chartCont');sc=Math.min(c.clientWidth/SX,c.clientHeight/SY)*.95;px=(c.clientWidth-SX*sc)/2;py=(c.clientHeight-SY*sc)/2;setT()}
+function initControls(){
+  const cc=document.getElementById('chartCont');
+  document.getElementById('zIn').onclick=()=>{sc=Math.min(3,sc*1.2);setT()};
+  document.getElementById('zOut').onclick=()=>{sc=Math.max(.15,sc/1.2);setT()};
+  document.getElementById('zFit').onclick=fit;
+  cc.addEventListener('wheel',e=>{
+    e.preventDefault();const r=cc.getBoundingClientRect();
+    const mx=e.clientX-r.left,my=e.clientY-r.top,f=e.deltaY<0?1.1:.9,ns=Math.max(.15,Math.min(3,sc*f));
+    px=mx-(mx-px)*(ns/sc);py=my-(my-py)*(ns/sc);sc=ns;setT();
+  },{passive:false});
+  cc.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY});
+  document.addEventListener('mousemove',e=>{if(!drag)return;px+=e.clientX-lx;py+=e.clientY-ly;lx=e.clientX;ly=e.clientY;setT()});
+  document.addEventListener('mouseup',()=>drag=false);
+  let ltd=0;
+  cc.addEventListener('touchstart',e=>{if(e.touches.length===1){drag=true;lx=e.touches[0].clientX;ly=e.touches[0].clientY}else if(e.touches.length===2)ltd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);},{passive:true});
+  cc.addEventListener('touchmove',e=>{e.preventDefault();if(e.touches.length===1&&drag){px+=e.touches[0].clientX-lx;py+=e.touches[0].clientY-ly;lx=e.touches[0].clientX;ly=e.touches[0].clientY;setT()}else if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);sc=Math.max(.15,Math.min(3,sc*(d/ltd)));ltd=d;setT()}},{passive:false});
+  cc.addEventListener('touchend',()=>drag=false,{passive:true});
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  initLoader();buildChart();initBg();initControls();setTimeout(fit,5100);
+});
+</script>
+</body>
+</html>
